@@ -38,7 +38,10 @@ android_app {
 
     certificate: "shared",
 
-    jni_libs: ["libjni_latinime"],
+    jni_libs: [
+        "libjni_latinime",
+        "libjni_pinyinime",
+    ],
 
     static_libs: [
         "android-common",

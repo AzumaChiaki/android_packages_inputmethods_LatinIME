@@ -103,6 +103,7 @@ import com.android.inputmethod.latin.utils.StatsUtils;
 import com.android.inputmethod.latin.utils.StatsUtilsManager;
 import com.android.inputmethod.latin.utils.SubtypeLocaleUtils;
 import com.android.inputmethod.latin.utils.ViewLayoutUtils;
+import com.android.inputmethod.pinyin.PinyinInput;
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
@@ -166,6 +167,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     private View mInputView;
     private InsetsUpdater mInsetsUpdater;
     private SuggestionStripView mSuggestionStripView;
+    private final PinyinInput mPinyinInput = new PinyinInput(this, mInputLogic.mConnection);
 
     private RichInputMethodManager mRichImm;
     @UsedForTesting final KeyboardSwitcher mKeyboardSwitcher;
@@ -882,6 +884,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         if (hasSuggestionStripView()) {
             mSuggestionStripView.setListener(this, view);
         }
+        mPinyinInput.setInputView(view);
     }
 
     @Override
@@ -919,6 +922,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
         // is not guaranteed. It may even be called at the same time on a different thread.
         InputMethodSubtype oldSubtype = mRichImm.getCurrentSubtype().getRawSubtype();
         StatsUtils.onSubtypeChanged(oldSubtype, subtype);
+        mPinyinInput.finishComposing();
         mRichImm.onSubtypeChanged(subtype);
         mInputLogic.onSubtypeChanged(SubtypeLocaleUtils.getCombiningRulesExtraValue(subtype),
                 mSettings.getCurrent());
@@ -1093,6 +1097,8 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             switcher.requestUpdatingShiftState(getCurrentAutoCapsState(),
                     getCurrentRecapitalizeState());
         }
+        updatePinyinInput();
+
         // This will set the punctuation suggestions if next word suggestion is off;
         // otherwise it will clear the suggestion strip.
         setNeutralSuggestionStrip();
@@ -1139,6 +1145,8 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     }
 
     void onFinishInputViewInternal(final boolean finishingInput) {
+        // Before the composing text is finished as it is, with the spaces between the syllables.
+        mPinyinInput.onFinishInputView();
         super.onFinishInputView(finishingInput);
         cleanupInternalStateForFinishInput();
     }
@@ -1164,6 +1172,10 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             Log.i(TAG, "onUpdateSelection: oss=" + oldSelStart + ", ose=" + oldSelEnd
                     + ", nss=" + newSelStart + ", nse=" + newSelEnd
                     + ", cs=" + composingSpanStart + ", ce=" + composingSpanEnd);
+        }
+
+        if (mPinyinInput.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd)) {
+            return;
         }
 
         // This call happens whether our view is displayed or not, but if it's not then we should
@@ -1383,6 +1395,9 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     }
 
     int getCurrentAutoCapsState() {
+        if (mPinyinInput.isActive()) {
+            return Constants.TextUtils.CAP_MODE_OFF;
+        }
         return mInputLogic.getCurrentAutoCapsState(mSettings.getCurrent());
     }
 
@@ -1441,6 +1456,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onMovePointer(int steps) {
+        mPinyinInput.finishComposing();
         if (steps < 0) {
             int availableCharacters =
                 getCurrentInputConnection().getTextBeforeCursor(MAX_SPACESLIDE_CHARS, 0).length();
@@ -1459,6 +1475,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onBackspaceSlide(int steps) {
+        mPinyinInput.finishComposing();
         int delta = 0;
         if (steps < 0) {
             CharSequence text =
@@ -1568,6 +1585,11 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@Nonnull final Event event) {
+        if (mPinyinInput.onEvent(event)) {
+            mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(),
+                    getCurrentRecapitalizeState());
+            return;
+        }
         if (Constants.CODE_SHORTCUT == event.mKeyCode) {
             mRichImm.switchToShortcutIme(this);
         }
@@ -1600,6 +1622,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     // Called from PointerTracker through the KeyboardActionListener interface
     @Override
     public void onTextInput(final String rawText) {
+        mPinyinInput.onTextInput();
         // TODO: have the keyboard pass the correct key code when we need it.
         final Event event = Event.createSoftwareTextEvent(rawText, Constants.CODE_OUTPUT_TEXT);
         final InputTransaction completeInputTransaction =
@@ -1686,14 +1709,16 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             return;
         }
 
-        final boolean shouldShowImportantNotice =
-                ImportantNoticeUtils.shouldShowImportantNotice(this, currentSettingsValues);
+        // Contact names are no candidates for pinyin.
+        final boolean shouldShowImportantNotice = !mPinyinInput.isActive()
+                && ImportantNoticeUtils.shouldShowImportantNotice(this, currentSettingsValues);
         final boolean shouldShowSuggestionCandidates =
                 currentSettingsValues.mInputAttributes.mShouldShowSuggestions
                 && currentSettingsValues.isSuggestionsEnabledPerUserSettings();
         final boolean shouldShowSuggestionsStripUnlessPassword = shouldShowImportantNotice
                 || currentSettingsValues.mShowsVoiceInputKey
                 || shouldShowSuggestionCandidates
+                || mPinyinInput.isActive()
                 || currentSettingsValues.isApplicationSpecifiedCompletionsOn();
         final boolean shouldShowSuggestionsStrip = shouldShowSuggestionsStripUnlessPassword
                 && !currentSettingsValues.mInputAttributes.mIsPasswordField;
@@ -1789,6 +1814,12 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
             mKeyboardSwitcher.loadKeyboard(getCurrentInputEditorInfo(), mSettings.getCurrent(),
                     getCurrentAutoCapsState(), getCurrentRecapitalizeState());
         }
+        updatePinyinInput();
+    }
+
+    private void updatePinyinInput() {
+        mPinyinInput.update(getCurrentInputEditorInfo(), mRichImm.getCurrentSubtype(),
+                mSettings.getCurrent());
     }
 
     /**

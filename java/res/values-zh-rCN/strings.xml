@@ -209,4 +209,7 @@
     <string name="user_dict_settings_more_languages" msgid="4436784162689712198">"更多语言…"</string>
     <string name="user_dict_settings_delete" msgid="7688033506773806537">"删除"</string>
     <string name="user_dict_fast_scroll_alphabet" msgid="6814045626833403178">" ABCDEFGHIJKLMNOPQRSTUVWXYZ"</string>
+    <string name="subtype_zh_CN">"简体中文（拼音）"</string>
+    <string name="subtype_with_layout_zh_CN">"简体中文（拼音） (<xliff:g id="KEYBOARD_LAYOUT">%s</xliff:g>)"</string>
+    <string name="important_notice_suggest_contact_names">"要建议联系人姓名吗？轻触即可了解详情。"</string>
 </resources>

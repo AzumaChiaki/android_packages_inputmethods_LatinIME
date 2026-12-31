@@ -4025,6 +4025,41 @@ public final class KeyboardTextsTable {
         /* morekeys_d */ "\u0111",
     };
 
+    /* Locale zh: Chinese */
+    private static final String[] TEXTS_zh = {
+        /* morekeys_a ~ */
+        null, null, null, null, null, null, null, null, null, null,
+        null,
+        /* ~ single_quotes */
+        // U+FFE5: "￥" FULLWIDTH YEN SIGN
+        /* keyspec_currency */ "\uFFE5",
+        /* morekeys_y ~ */
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null,
+        /* ~ keyspec_tablet_comma */
+        // U+3002: "。" IDEOGRAPHIC FULL STOP
+        /* keyspec_period */ "\u3002",
+        /* morekeys_period ~ */
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null,
+        /* ~ keyspec_right_single_angle_quote */
+        // U+FF0C: "，" FULLWIDTH COMMA
+        /* keyspec_comma */ "\uFF0C",
+        /* morekeys_tablet_comma ~ */
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null,
+        null, null, null,
+        /* ~ keyhintlabel_tablet_period */
+        // U+FF1F: "？" FULLWIDTH QUESTION MARK
+        /* keyspec_symbols_question */ "\uFF1F",
+        // U+FF1B: "；" FULLWIDTH SEMICOLON
+        /* keyspec_symbols_semicolon */ "\uFF1B",
+    };
+
     /* Locale zu: Zulu */
     private static final String[] TEXTS_zu = {
         // This is the same as English
@@ -4285,6 +4320,7 @@ public final class KeyboardTextsTable {
         "uk"     , TEXTS_uk,    /*  11/ 91 Ukrainian */
         "uz_UZ"  , TEXTS_uz_UZ, /*  11/ 18 Uzbek (Uzbekistan) */
         "vi"     , TEXTS_vi,    /*   8/ 15 Vietnamese */
+        "zh"     , TEXTS_zh,    /*   5/107 Chinese */
         "zu"     , TEXTS_zu,    /*   8/ 10 Zulu */
         "zz"     , TEXTS_zz,    /*  19/120 Alphabet */
     };

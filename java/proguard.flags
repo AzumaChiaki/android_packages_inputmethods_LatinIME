@@ -21,6 +21,11 @@
     native <methods>;
 }
 
+# The native library registers its methods with this class.
+-keep class com.android.inputmethod.pinyin.PinyinDecoder {
+    native <methods>;
+}
+
 # Keep classes that are used as a parameter type of methods that are also marked as keep
 # to preserve changing those methods' signature.
 # TODO(b/373579455): Evaluate if <init> needs to be kept.

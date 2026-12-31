@@ -1,0 +1,28 @@
+// Copyright (C) 2026 The ArkUI Project
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["packages_inputmethods_LatinIME_license"],
+}
+
+// The Pinyin decoder of the AOSP PinyinIME (packages/inputmethods/PinyinIME).
+cc_library_shared {
+    name: "libjni_pinyinime",
+    product_specific: true,
+    sdk_version: "30",
+    stl: "libc++_static",
+    header_libs: ["jni_headers"],
+    srcs: [
+        "jni/*.cpp",
+        "share/*.cpp",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-Wno-unused-but-set-variable",
+        "-Wno-unused-private-field",
+        "-Wno-sign-compare",
+    ],
+}

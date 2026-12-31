@@ -93,4 +93,6 @@
     <string name="spoken_close_more_keys_keyboard" msgid="3480477836938343527">"已關閉替代字元"</string>
     <string name="spoken_open_more_suggestions" msgid="3086481888103568638">"有可用的建議字詞"</string>
     <string name="spoken_close_more_suggestions" msgid="5065127953274283640">"已關閉其他建議字詞"</string>
+    <string name="spoken_pinyin_more_candidates">"更多候選字詞"</string>
+    <string name="spoken_pinyin_fewer_candidates">"收合候選字詞"</string>
 </resources>

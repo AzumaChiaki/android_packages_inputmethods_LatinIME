@@ -61,4 +61,14 @@
         android:layout_centerVertical="true"
         android:contentDescription="@string/spoken_description_mic"
         style="?attr/suggestionWordStyle" />
+    <!-- Covers the views above while there are Pinyin candidates. -->
+    <com.android.inputmethod.pinyin.PinyinCandidateBar
+        android:id="@+id/pinyin_candidate_bar"
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:hapticFeedbackEnabled="false"
+        android:soundEffectsEnabled="false"
+        android:visibility="gone" />
 </merge>
